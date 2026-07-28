@@ -1,0 +1,117 @@
+-- ============================================
+-- 1. สร้าง UI เมนูวงกลม (ปุ่ม เปิด/ปิด มีคำว่า yes)
+-- ============================================
+local ScreenGui = Instance.new("ScreenGui")
+local ToggleButton = Instance.new("TextButton")
+local UICorner = Instance.new("UICorner")
+local MainFrame = Instance.new("Frame")
+local UIListLayout = Instance.new("UIListLayout")
+
+-- ตั้งค่า ScreenGui
+ScreenGui.Parent = game.Players.LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+-- ปุ่มวงกลม "yes" (สำหรับปิด/เปิด)
+ToggleButton.Name = "ToggleButton"
+ToggleButton.Parent = ScreenGui
+ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+ToggleButton.Position = UDim2.new(0.05, 0, 0.2, 0)
+ToggleButton.Size = UDim2.new(0, 60, 0, 60) -- ขนาดกว้าง x ยาว เท่ากัน
+ToggleButton.Text = "yes"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.TextSize = 20
+ToggleButton.Font = Enum.Font.SourceSansBold
+
+-- ทำให้ปุ่มเป็นวงกลม
+UICorner.CornerRadius = UDim2.new(1, 0) -- 100% เพื่อให้เป็นวงกลมสมบูรณ์
+UICorner.Parent = ToggleButton
+
+-- หน้าต่างเมนูหลัก
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+MainFrame.Position = UDim2.new(0.15, 0, 0.2, 0)
+MainFrame.Size = UDim2.new(0, 200, 0, 250)
+MainFrame.Visible = true
+
+UIListLayout.Parent = MainFrame
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 5)
+
+-- ระบบเปิด/ปิด เมนูเมื่อกดปุ่มวงกลม yes
+ToggleButton.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+-- ============================================
+-- 2. ฟังก์ชั่นการสร้างปุ่มภายในเมนู
+-- ============================================
+local function CreateMenuButton(text, callback)
+    local btn = Instance.new("TextButton")
+    btn.Parent = MainFrame
+    btn.Size = UDim2.new(1, 0, 0, 40)
+    btn.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.SourceSans
+    btn.TextSize = 16
+    btn.MouseButton1Click:Connect(callback)
+    return btn
+end
+
+-- ============================================
+-- 3. คำสั่งฟีเจอร์ต่างๆ
+-- ============================================
+
+-- 1) กล้ามใหญ่ (Buff Body)
+CreateMenuButton("กล้ามใหญ่", function()
+    local char = game.Players.LocalPlayer.Character
+    if char then
+        -- ปรับสเกลส่วนตัว/กล้ามเนื้อ (สำหรับระบบ R15)
+        if char:FindFirstChild("BodyBodyTypeScale") then char.BodyBodyTypeScale.Value = 1 end
+        if char:FindFirstChild("BodyWidthScale") then char.BodyWidthScale.Value = 2.5 end
+        if char:FindFirstChild("BodyDepthScale") then char.BodyDepthScale.Value = 2 end
+        print("ขยายขนาดกล้ามเรียบร้อย!")
+    end
+end)
+
+-- 2) บิน / กระโดดไม่จำกัด (Infinite Jump)
+local infJumpEnabled = false
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if infJumpEnabled then
+        local char = game.Players.LocalPlayer.Character
+        if char and char:FindFirstChildOfClass("Humanoid") then
+            char:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+        end
+    end
+end)
+
+CreateMenuButton("กระโดดไม่จำกัด (ON/OFF)", function()
+    infJumpEnabled = not infJumpEnabled
+    print("กระโดดไม่จำกัด:", infJumpEnabled)
+end)
+
+-- 3) เสกปืน RPG
+CreateMenuButton("เสกปืน RPG", function()
+    -- ดึง RPG จาก ReplicatedStorage (หรือสร้างวัตถุ RPG ขึ้นมา)
+    local rpg = game.ReplicatedStorage:FindFirstChild("RPG") or game.Lighting:FindFirstChild("RPG")
+    if rpg then
+        rpg:Clone().Parent = game.Players.LocalPlayer.Backpack
+        print("เสก RPG เรียบร้อย!")
+    else
+        warn("ไม่พบไอเทม RPG ใน ReplicatedStorage")
+    end
+end)
+
+-- 4) ก้นบวม (Enlarge Hip/LowerTorso)
+CreateMenuButton("ก้นบวม", function()
+    local char = game.Players.LocalPlayer.Character
+    if char then
+        local lowerTorso = char:FindFirstChild("LowerTorso")
+        if lowerTorso then
+            -- ขยายขนาดของช่วงล่าง/ก้น
+            lowerTorso.Size = lowerTorso.Size * Vector3.new(2.5, 1, 2.5)
+            print("ขยายขนาดก้นเรียบร้อย!")
+        end
+    end
+end)
